@@ -49,6 +49,16 @@ Script científico de diagnóstico. Ele cruza os gabaritos e as predições do m
 ```
 - **Saída**: O script gerará uma planilha `.csv` detalhada por sequência de vídeo e arquivos `.txt` com os frames críticos onde ocorreram ganhos ou perdas de detecção.
 
+### 4. Integração com o Pipeline Global de Treinamento (Nested K-Fold)
+
+Após gerar as imagens em alta resolução e readequar o arquivo `coco_json`, o dataset super-resolvido precisa ser formatado para o treinamento na YOLO. Como esta etapa utiliza os scripts globais de tratamento de dados do projeto, certifique-se de retornar à raiz do repositório principal e executar o fluxo abaixo apontando para a sua nova pasta de Super-Resolução:
+
+1. **Conversão COCO para YOLO:** Utilize o script de conversão do repositório global (`convert_json2yolo.py`) para transformar o JSON readequado (passo 2) em arquivos `.txt` individuais por frame.
+2. **Geração de Backgrounds (Negativos):** Gere os arquivos `.txt` de anotações no formato YOLO vazios para os frames sem objetos, mantendo a integridade para a avaliação de Falsos Positivos. Use o arquivo `create_empty_files.py`
+3. **Fatiamento (Tiling):** Rode o script de recorte (`slice_all_videos.sh`) apontando para as imagens SR e as labels YOLO recém-criadas.
+4. **Nested K-Fold:** Execute a separação de conjuntos (`gera_splits.sh`), gerando as listas de treino, validação e teste tanto para as imagens inteiras quanto para os recortes.
+5. **Geração dos JSONs Finais:** Por fim, rode a conversão de volta para COCO (`make_20_coco_from_splits.sh`) utilizando os splits gerados no passo anterior. Estes serão os arquivos definitivos usados para o treinamento e a validação do modelo.
+
 ---
 
 ## 📂 Estrutura de Arquivos do Submódulo
