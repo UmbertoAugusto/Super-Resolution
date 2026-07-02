@@ -1,0 +1,64 @@
+# Submódulo de Super-Resolução (SR)
+
+Este submódulo é responsável pelo pipeline de **Super-Resolução** do projeto global de detecção de objetos. Ele atua como uma etapa modular de pré-processamento visual, utilizando a rede neural **Real-ESRGAN (x4)** para ampliar a resolução das imagens do dataset, readequar geometricamente as anotações no formato COCO e avaliar o impacto analítico dessas transições no desempenho dos detectores.
+
+---
+
+## 🛠️ Instalação e Pré-requisitos
+
+Para garantir que o modelo utilize aceleração por hardware (GPU/CUDA), a instalação do PyTorch deve ser feita apontando para os binários corretos da NVIDIA antes de instalar as demais dependências.
+
+1. **Instale o PyTorch com suporte a GPU (CUDA 11.8):**
+```bash
+   pip install torch==2.2.0 torchvision==0.17.0 torchaudio==2.2.0 --index-url [https://download.pytorch.org/whl/cu118](https://download.pytorch.org/whl/cu118)
+```
+
+2. **Instale as demais dependências do submódulo:**
+```bash
+    Instale as demais dependências do submódulo:
+```
+
+---
+
+## 🚀 Como Rodar o Pipeline
+
+O ecossistema deste submódulo é composto por 3 scripts principais que devem ser executados na ordem abaixo:
+
+**1. Upscaling das Imagens (`super_res_dataset.py`)**
+Este script varre recursivamente a pasta de imagens de baixa resolução (`input_root`), aplica o modelo deep learning Real-ESRGAN e gera as novas imagens ampliadas, preservando a estrutura original de subpastas.
+
+- **Como usar**: Ajuste os caminhos de entrada/saída no bloco `# --- CONFIGURAÇÕES ---` do arquivo e execute:
+```bash
+   python super_res_dataset.py
+```
+
+**2. Readequação dos Rótulos COCO (`scale_coco_superres.py`)**
+Após ampliar as imagens, as coordenadas espaciais das Bounding Boxes antigas ficam defasadas. Este script lê os arquivos JSON (`padrão COCO`), multiplica os eixos e dimensões das caixas (`bbox`) pelo fator de amplicação da imagem e corrige quadraticamente a área (`area`).
+
+- **Como usar**: Ajuste os caminhos de entrada/saída no bloco `# --- CONFIGURAÇÕES ---` do arquivo e execute:
+```bash
+   python scale_coco_superres.py
+```
+
+**3. Avaliação Comparativa de Transição (`scale_coco_superres.py`)**
+Script científico de diagnóstico. Ele cruza os gabaritos e as predições do modelo Baseline (imagens normais) contra o modelo com Super-Resolução. O script projeta as caixas de volta ao tamanho original para calcular o IoU cruzado e mapeia o comportamento do detector (ex: se a SR ajudou a encontrar objetos novos ou se gerou falsos positivos).
+
+- **Como usar**: Configure os caminhos dos 4 arquivos JSON (2 gabaritos e 2 predições) no `PAINEL DE CONTROLE` ao final do arquivo e execute:
+```bash
+   python compare_predictions.py
+```
+- **Saída**: O script gerará uma planilha `.csv` detalhada por sequência de vídeo e arquivos `.txt` com os frames críticos onde ocorreram ganhos ou perdas de detecção.
+
+---
+
+## 📂 Estrutura de Arquivos do Submódulo
+
+```
+super-resolution/
+├── README.md               # Este arquivo de documentação
+├── requirements.txt        # Dependências de bibliotecas
+├── .gitignore              # Filtro de arquivos para o Git
+├── prepare_images.py       # Script de inferência da Real-ESRGAN
+├── scale_annotations.py    # Script de ajuste do formato COCO
+└── evaluate_transition.py  # Script de avaliação e métricas comparativas
+```

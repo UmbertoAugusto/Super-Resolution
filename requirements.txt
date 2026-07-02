@@ -1,0 +1,6 @@
+# Dependências do modelo Real-ESRGAN e processamento de imagem
+git+https://github.com/ai-forever/Real-ESRGAN.git
+Pillow>=10.0.0
+
+# Ferramentas auxiliares e de análise (se necessário)
+numpy>=1.24.0

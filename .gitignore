@@ -1,0 +1,18 @@
+# Modelos e Pesos Pré-treinados (Baixados automaticamente)
+**/weights/*.pth
+**/weights/
+
+# Dados Locais (Imagens e JSONs de entrada/saída)
+# Ignora caminhos absolutos ou relativos de testes locais
+data/
+frames/
+coco_json_anns/
+comparativo_super_res_metrics.csv
+*_frames.txt
+
+# Arquivos temporários do Python e Sistema Operacional
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+.ipynb_checkpoints/
