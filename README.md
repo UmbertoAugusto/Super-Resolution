@@ -40,14 +40,18 @@ Após ampliar as imagens, as coordenadas espaciais das Bounding Boxes antigas fi
    python scale_coco_superres.py
 ```
 
-**3. Avaliação Comparativa de Transição (`scale_coco_superres.py`)**
-Script científico de diagnóstico. Ele cruza os gabaritos e as predições do modelo Baseline (imagens normais) contra o modelo com Super-Resolução. O script projeta as caixas de volta ao tamanho original para calcular o IoU cruzado e mapeia o comportamento do detector (ex: se a SR ajudou a encontrar objetos novos ou se gerou falsos positivos).
+### 3. Avaliação Comparativa de Transição (`compare_predictions.py`)
+Script científico de diagnóstico. Embora seja utilizado no pipeline para cruzar os gabaritos e as predições do modelo Baseline (imagens normais) contra o modelo com Super-Resolução, **ele é altamente versátil e pode ser facilmente adaptado para comparar o desempenho de quaisquer dois modelos de detecção**. O script projeta as caixas de volta ao mesmo espaço dimensional para calcular o IoU cruzado e mapeia minuciosamente o comportamento de cada detector.
+
+O grande diferencial desta ferramenta é a análise de transição de estado: ela calcula a quantidade de Verdadeiros Positivos (TP), Falsos Positivos (FP) e Falsos Negativos (FN) que foram **mantidos**, **criados** ou **eliminados**. Isso permite concluir analiticamente se as redes comparadas estão acertando e errando exatamente os mesmos alvos ou se possuem comportamentos e vieses de detecção distintos.
 
 - **Como usar**: Configure os caminhos dos 4 arquivos JSON (2 gabaritos e 2 predições) no `PAINEL DE CONTROLE` ao final do arquivo e execute:
 ```bash
    python compare_predictions.py
 ```
-- **Saída**: O script gerará uma planilha `.csv` detalhada por sequência de vídeo e arquivos `.txt` com os frames críticos onde ocorreram ganhos ou perdas de detecção.
+- **Saídas e Diagnóstico Visual:**:
+   - Uma planilha .csv consolidando as métricas detalhadas por sequência de vídeo.
+   - Arquivos de texto (.txt) contendo as listas com os frames críticos categorizados por tipo de transição (ex: frames onde houve ganhos de TP ou criação de novos FP). Atenção: Estas listas devem ser utilizadas como base para saber quais frames devem ser analisados visualmente (após passá-los por um script que desenhe as bounding boxes).
 
 ### 4. Integração com o Pipeline Global de Treinamento (Nested K-Fold)
 
@@ -58,6 +62,15 @@ Após gerar as imagens em alta resolução e readequar o arquivo `coco_json`, o 
 3. **Fatiamento (Tiling):** Rode o script de recorte (`slice_all_videos.sh`) apontando para as imagens SR e as labels YOLO recém-criadas.
 4. **Nested K-Fold:** Execute a separação de conjuntos (`gera_splits.sh`), gerando as listas de treino, validação e teste tanto para as imagens inteiras quanto para os recortes.
 5. **Geração dos JSONs Finais:** Por fim, rode a conversão de volta para COCO (`make_20_coco_from_splits.sh`) utilizando os splits gerados no passo anterior. Estes serão os arquivos definitivos usados para o treinamento e a validação do modelo.
+
+---
+
+## 🎯 Próximos Passos e Trabalhos Futuros
+
+Com o pipeline de dados e os submódulos consolidados, o projeto possui as seguintes etapas mapeadas para a continuidade da pesquisa e experimentação:
+
+* **Conclusão e Análise do Experimento com SR (Escala 4x):** A base de dados submetida à Super-Resolução (que aplica um fator de 4x na largura e 4x na altura, resultando em uma área em pixels 16 vezes maior) já está gerada e pronta. O próximo passo imediato é conduzir o treinamento do modelo com este dataset até o fim e realizar uma análise rigorosa dos resultados, quantificando o impacto real da SR nas métricas de detecção (como *Precision* e *Recall*) para os alvos reduzidos.
+* **Testes com Novas Taxas de Proporção:** Explorar diferentes fatores de escala na arquitetura de Super-Resolução em substituição ao 4x padrão (ex: 2x, 8x ou abordagens fracionadas). O intuito é realizar um estudo de ablação para encontrar o "ponto ótimo" (*sweet spot*) entre o aumento de acurácia na detecção e o custo computacional (tempo de processamento e peso em disco) gerado pelo redimensionamento das imagens.
 
 ---
 
